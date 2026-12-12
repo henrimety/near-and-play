@@ -77,6 +77,28 @@ data/places.json    offline snapshot for the Decatur default area
 manifest.json, icon.svg  installable web app metadata
 ```
 
+## Docker
+
+The app runs as a single container. The image installs only the production dependency, runs as the unprivileged `node` user, and includes the Decatur snapshot.
+
+    docker build -t near-and-play .
+    docker run --rm -p 8787:8787 near-and-play
+
+With the assistant configured at runtime, and nothing copied into the image:
+
+    docker run --rm -p 8787:8787 --env-file .env near-and-play
+
+Or with Compose:
+
+    cp .env.example .env    # optional; only needed for the assistant
+    docker compose up --build
+
+The container listens on 8787 and serves the page, /api/places, /api/image, /api/assistant and /ws. `.env` is passed at runtime and is never copied into the image. Chat history lives in memory and is lost when the container restarts; the place snapshot is baked in.
+
+Do not run the container and the Node server on the same port at once. If the Node server is still running on 8787, change the mapping to "8788:8787" or stop that process.
+
+On Windows, Docker Desktop normally uses WSL2; if the engine will not start, that is the usual missing piece. For exposure beyond this machine, put the container behind a reverse proxy with TLS and add chat authentication, because the chat has no accounts.
+
 ## Deployment
 
 The page and its APIs need the Node server; a static host alone cannot serve the WebSocket or the assistant proxy. To deploy, run the server on a host you control (a small VPS, or a container platform with a persistent disk is not required — memory-only chat is fine), put it behind HTTPS so the browser can use a secure context, and keep `data/places.json` with the code. For a public deployment, add authentication to the chat before opening it to anyone but you.

@@ -1,0 +1,13 @@
+services:
+  app:
+    build: .
+    image: near-and-play:latest
+    container_name: near-and-play
+    ports:
+      - "8787:8787"
+    environment:
+      PORT: 8787
+      ASSISTANT_API_URL: ${ASSISTANT_API_URL:-}
+      ASSISTANT_API_KEY: ${ASSISTANT_API_KEY:-}
+      ASSISTANT_MODEL: ${ASSISTANT_MODEL:-gpt-4o-mini}
+    restart: unless-stopped

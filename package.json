@@ -1,0 +1,13 @@
+{
+  "name": "near-and-play",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Kids' activities near you, with a family chat and an assistant.",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}

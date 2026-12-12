@@ -1,0 +1,17 @@
+{
+  "name": "Near & Play",
+  "short_name": "Near & Play",
+  "description": "Kids' activities close to home, with family chat and an assistant.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f2eee3",
+  "theme_color": "#24463a",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

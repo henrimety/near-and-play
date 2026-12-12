@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Near &amp; Play — Kids' activities close to home</title>
+  <meta name="description" content="Find playgrounds, sports fields, trails and campsites near you, see the weather, and talk with nearby families.">
+  <meta name="theme-color" content="#24463a">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+          <circle cx="20" cy="15" r="6" fill="#e8b04b"/>
+          <path d="M3 31c5.5-6.5 9.5-6.5 13 0s8.5 6.5 13 0 5-2.5 7-1" fill="none" stroke="#f4f0e6" stroke-width="3.2" stroke-linecap="round"/>
+        </svg>
+        <div class="brand-text">
+          <p class="brand-name">Near &amp; Play</p>
+          <p class="brand-sub">Kids' activities close to home</p>
+        </div>
+      </div>
+      <button id="refresh-btn" class="icon-btn" type="button" aria-label="Refresh results" title="Refresh">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M20 11a8 8 0 1 0-2.34 5.66M20 4v7h-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="card location-card" aria-labelledby="area-heading">
+      <div class="location-top">
+        <div>
+          <p class="eyebrow">Your area</p>
+          <h1 id="area-heading">Decatur, Georgia</h1>
+          <p class="muted" id="distance-summary">Within 5 miles</p>
+        </div>
+        <button id="geo-btn" class="btn btn-ghost" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/>
+            <path d="M12 2v3M12 19v3M2 12h3M19 12h3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <span>Use my location</span>
+        </button>
+      </div>
+
+      <div class="quick-places" id="quick-places" role="group" aria-label="Choose a nearby town"></div>
+
+      <div class="radius-row">
+        <span class="label" id="radius-label">Search radius</span>
+        <div class="segmented" id="radius-group" role="group" aria-labelledby="radius-label"></div>
+      </div>
+
+      <details class="details">
+        <summary>Use specific coordinates</summary>
+        <form id="coords-form" class="coords-form">
+          <div class="field">
+            <label for="lat-input">Latitude</label>
+            <input id="lat-input" name="lat" type="number" step="any" required>
+          </div>
+          <div class="field">
+            <label for="lon-input">Longitude</label>
+            <input id="lon-input" name="lon" type="number" step="any" required>
+          </div>
+          <button class="btn btn-primary" type="submit">Use these coordinates</button>
+        </form>
+      </details>
+    </section>
+
+    <section class="weather-card" id="weather" aria-live="polite">
+      <p class="eyebrow">Weather in your area</p>
+      <div id="weather-body" class="weather-body">
+        <p class="muted">Loading weather…</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="activities-heading">
+      <div class="section-head">
+        <div>
+          <h2 id="activities-heading">Places to go</h2>
+          <p class="muted small" id="result-count"></p>
+        </div>
+      </div>
+
+      <div class="chips" id="category-chips" role="group" aria-label="Filter by activity"></div>
+
+      <p id="status" class="status" role="status"></p>
+
+      <div id="error" class="error" role="alert" hidden>
+        <p id="error-text">We could not load places. Check your connection and try again.</p>
+        <button id="retry-btn" class="btn btn-primary" type="button">Try again</button>
+      </div>
+
+      <ul id="results" class="results" aria-live="polite"></ul>
+
+      <div id="empty" class="empty" hidden>
+        <p class="empty-title">Nothing matches that yet</p>
+        <p class="muted" id="empty-text">Try a wider radius or another activity.</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="saved-heading" class="saved-section">
+      <h2 id="saved-heading">Your activities</h2>
+      <p class="muted">Planned classes, teams and meetups that OpenStreetMap does not list. Keep them here on this device.</p>
+      <ul id="activities" class="activities"></ul>
+
+      <details class="details add-details">
+        <summary>Add an activity you know about</summary>
+        <form id="activity-form" class="stack">
+          <div class="field">
+            <label for="activity-name">Name</label>
+            <input id="activity-name" name="name" type="text" required maxlength="120" placeholder="Saturday soccer clinic">
+          </div>
+          <div class="grid-two">
+            <div class="field">
+              <label for="activity-category">Activity</label>
+              <select id="activity-category" name="category"></select>
+            </div>
+            <div class="field">
+              <label for="activity-date">Date</label>
+              <input id="activity-date" name="date" type="date" required>
+            </div>
+          </div>
+          <div class="field">
+            <label for="activity-time">Time <span class="optional">(optional)</span></label>
+            <input id="activity-time" name="time" type="time">
+          </div>
+          <div class="field">
+            <label for="activity-note">Note <span class="optional">(optional)</span></label>
+            <input id="activity-note" name="note" type="text" maxlength="200" placeholder="Where, who is welcome, what to bring">
+          </div>
+          <button class="btn btn-primary" type="submit">Add to my list</button>
+        </form>
+      </details>
+    </section>
+
+    <footer class="site-footer">
+      <p><strong>Where the data comes from.</strong> Places are drawn from OpenStreetMap through the Overpass API; weather from Open-Meteo; photographs from Wikimedia Commons under their own licences. Family chat runs on the server this app is served from. No accounts, no advertising, no tracking beyond this device's local storage.</p>
+      <p class="muted small">OpenStreetMap is crowd-sourced, so some entries are unnamed or imprecise, and hours and availability change. Treat this as a shortlist and confirm before you go. Scheduled kids' programs are not included, because no single public list covers them — add those yourself above.</p>
+    </footer>
+  </main>
+
+  <button id="chat-fab" class="chat-fab" type="button" aria-haspopup="dialog" aria-controls="chat-panel">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.3-1.1L3 20l1.2-4.2A8.5 8.5 0 1 1 21 11.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+    </svg>
+    <span>Ask &amp; chat</span>
+  </button>
+
+  <div id="chat-backdrop" class="chat-backdrop" hidden></div>
+
+  <section id="chat-panel" class="chat-panel" role="dialog" aria-modal="true" aria-labelledby="chat-title" hidden>
+    <div class="chat-head">
+      <div>
+        <p class="eyebrow">Close to home</p>
+        <h2 id="chat-title">Families &amp; assistant</h2>
+      </div>
+      <button id="chat-close" class="icon-btn" type="button" aria-label="Close chat">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="chat-tabs" role="tablist" aria-label="Chat modes">
+      <button class="chat-tab is-active" type="button" role="tab" aria-selected="true" data-chat-tab="families">Families nearby</button>
+      <button class="chat-tab" type="button" role="tab" aria-selected="false" data-chat-tab="assistant">Assistant</button>
+    </div>
+
+    <div class="chat-pane" data-pane="families">
+      <div class="chat-setup">
+        <div class="field">
+          <label for="chat-name">Your name</label>
+          <input id="chat-name" type="text" maxlength="24" placeholder="e.g. Sam">
+        </div>
+        <div class="field">
+          <label for="chat-room">Area</label>
+          <input id="chat-room" type="text" maxlength="40" value="Decatur">
+        </div>
+        <button id="chat-join" class="btn btn-primary" type="button">Join chat</button>
+      </div>
+
+      <p id="chat-status" class="chat-status">Not connected</p>
+      <ul id="chat-log" class="chat-log" aria-live="polite"></ul>
+
+      <form id="chat-form" class="chat-composer">
+        <input id="chat-input" type="text" maxlength="2000" placeholder="Write to families nearby…" autocomplete="off" disabled>
+        <button class="btn btn-primary" type="submit" disabled>Send</button>
+      </form>
+    </div>
+
+    <div class="chat-pane" data-pane="assistant" hidden>
+      <div class="assistant-note">
+        A local assistant for planning the day. It does not invent places, prices or schedules — check details before you go.
+      </div>
+      <ul id="assistant-log" class="chat-log" aria-live="polite"></ul>
+      <div class="suggest-row" id="suggest-row">
+        <button class="chip-btn" type="button" data-suggest="Rainy-day idea for a 4-year-old">Rainy-day idea, age 4</button>
+        <button class="chip-btn" type="button" data-suggest="Free family plan within 5 miles">Free plan, 5 miles</button>
+        <button class="chip-btn" type="button" data-suggest="What should we bring for a short trail?">What to bring on a trail</button>
+      </div>
+      <form id="assistant-form" class="chat-composer">
+        <input id="assistant-input" type="text" maxlength="1000" placeholder="Ask about today's plan…" autocomplete="off">
+        <button class="btn btn-primary" type="submit">Send</button>
+      </form>
+    </div>
+  </section>
+
+  <script src="app.js" defer></script>
+  <script src="chat.js" defer></script>
+</body>
+</html>
